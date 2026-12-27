@@ -3992,9 +3992,11 @@ const DR={on:false,k:0,v:V(),t:0,step(dt,br,wantB){const ok=turnT<0&&boost>0&&!(
   move(dt){if(DR.on){DR.k=1;DR.t+=dt;DR.v.lerp(vel,1-Math.exp(-.3*dt))}else if(DR.k>0){DR.k=Math.max(0,DR.k-dt/.6);DR.v.lerp(vel,1-Math.exp(-3*dt))}if(DR.k<=0)return;const k=DR.k*DR.k*(3-2*DR.k);vel.lerp(DR.v,k);
     if(Math.random()<dt*50*DR.k){const s=Math.random()<.5?-1:1;tv.copy(Rt).multiplyScalar(s*3.2).add(pos);burst(tv,2,7,['#8fd8ff','#ffffff'],.35)}},off(){DR.on=false;DR.k=0}};
 /* ---------- medals for gate times ---------- */
-const MEDAL=(()=>{const N=['bronze','silver','gold'],PAY=[25,50,100],W=[1.15,.84,.68];let D={};try{D=JSON.parse(store.get('medals')||'{}')||{}}catch{}
+const MEDAL=(()=>{const N=['bronze','silver','gold'],PAY=[25,50,100],W=[1.15,.84],
+  // gold: what a very good run takes in the Swift. Slower ships get more time
+  TOP={station:26,ice:33,hole:35,wreck:32,cloud:34};let D={};try{D=JSON.parse(store.get('medals')||'{}')||{}}catch{}
   // the length of the course at this ship's cruising speed, times a little for each medal
-  const par=()=>{let l=START.distanceTo(GP[0]);for(let i=1;i<GP.length;i++)l+=GP[i].distanceTo(GP[i-1]);return W.map(w=>Math.round(l/Math.sqrt(82*S.cruise)*w))},of=t=>{const p=par();return t<=p[2]?2:t<=p[1]?1:t<=p[0]?0:-1};
+  const par=()=>{let l=START.distanceTo(GP[0]);for(let i=1;i<GP.length;i++)l+=GP[i].distanceTo(GP[i-1]);return[...W.map(w=>Math.round(l/Math.sqrt(82*S.cruise)*w)),Math.round(TOP[map]*(255/S.top)**1.2)]},of=t=>{const p=par();t=Math.floor(t);return t<=p[2]?2:t<=p[1]?1:t<=p[0]?0:-1};
   return{par,of,D,win(t){const m=of(t),k=bestKey('best'),was=D[k]??-1;if(m>was){D[k]=m;store.set('medals',JSON.stringify(D));let n=0;for(let i=was+1;i<=m;i++)n+=PAY[i];LOOK.pay(n);return[N[m],n]}return[m<0?'':N[m],0]},
     next(){const m=D[bestKey('best')]??-1;return m>1?'You hold the gold medal here.':`${N[m+1][0].toUpperCase()+N[m+1].slice(1)} medal: ${clockText(par()[m+1])} or faster.`}}})();
 /* ---------- flight ---------- */
