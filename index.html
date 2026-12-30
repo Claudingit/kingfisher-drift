@@ -5320,7 +5320,7 @@ var MIS=(()=>{
       // on the same step, what one of them knows both know
       if(v===my&&p.s.g.T?.[0]===1&&(first(p)||!p.s.g.T[4]||!EX.placed()))EX.know(p.s.g.T.slice(1,3),!!p.s.g.T[4])}
     if(M.my!==undefined&&my>M.my)M.up=L.T0;M.my=my;
-    if(my>=ALL&&l.every(p=>p.s.i&&prog(p.s.i)>=ALL)&&!X.jmp&&X.card<=0){M.f=1;M.s=1;say(l.length?'You have all heard the whole story so far':'You have heard the whole story so far',5);sound.win()}}
+    if(my>=ALL&&(l.length?l:[...P.values()].filter(p=>L.awake(p))).every(p=>p.s.i&&prog(p.s.i)>=ALL)&&!X.jmp&&X.card<=0){M.f=1;M.s=1;say(l.length?'You have all heard the whole story so far':'You have heard the whole story so far',5);sound.win()}}
   // whoever is ahead sees where it goes on for the other one, but only what they know already
   const behind=()=>{const p=live()&&M.k===0?lead():null;return p&&(prog(p.s.i)<prog(mine())||!EX.trail())?p:null};
   function trail(){const p=behind(),T1=p&&p.s.g.T;if(!T1)return null;const n=p.s.n,o={m:n,t:''};if(!T1[0])return null;
