@@ -1213,7 +1213,7 @@ function whaleStep(dt){if(whaleT<0)return;whaleT+=dt;whaleU.t.value=whaleT;rift.
    An original score played live by the browser. Each map has its own eight bar piece, and layers join as the action builds:
    0 pads only, 1 arpeggio and melody, 2 bass and light drums, 3 everything. */
 const midi=n=>{const m=/^([A-G])([#b]?)(\d)$/.exec(n);return 12*(+m[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)},hz=m=>440*2**((m-69)/12);
-const QUAL={M:[0,4,7],m:[0,3,7],M7:[0,4,7,11],m7:[0,3,7,10],s:[0,5,7],7:[0,4,7,10]};
+const QUAL={M:[0,4,7],m:[0,3,7],M7:[0,4,7,11],m7:[0,3,7,10],s:[0,5,7],7:[0,4,7,10],d:[0,3,6]};
 const SONGS=(()=>{const X=-1,song=(o,ch,lead)=>{const l=[];lead.forEach((b,i)=>{let s=i*16;for(const t of b.split(' ')){const[n,d]=t.split(':');if(n!=='-')l.push([s,midi(n),+d]);s+=+d}});
     return{...o,ch:ch.split(' ').map(c=>{const[r,k]=c.split('.');return{r:midi(r),n:QUAL[k]}}),lead:l}};
   return{
@@ -1239,6 +1239,49 @@ const SONGS=(()=>{const X=-1,song=(o,ch,lead)=>{const l=[];lead.forEach((b,i)=>{
     'Eb3.M7 Bb2.M C3.m7 Ab2.M7 F3.m7 Bb2.s Eb3.M Bb2.7',['G4:6 Bb4:2 Eb5:8','D5:8 F5:8','Eb5:4 C5:4 G4:8','C5:12 Eb5:4','Ab5:6 G5:2 F5:8','Eb5:8 D5:4 F5:4','G5:16','F5:4 D5:4 Bb4:8']),
   explore3:song({bpm:[78,122],inst:'ghost',arp:'organ',up:12,pat:[0,X,X,X,2,X,X,X,1,X,X,X,3,X,X,X],bass:[1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],cut:950},
     'E3.m F3.M7 E3.m C3.M7 A2.m7 B2.s C3.M7 B2.M',['B4:8 E5:8','C5:4 E5:4 A5:8','G5:6 F#5:2 E5:8','E5:12 B4:4','C5:4 E5:4 G5:8','F#5:8 E5:8','G5:6 E5:2 C5:8','D#5:12 -:4'])}})();
+/* One piece for every boss. It plays from the first to the last moment of that fight and never starts over; more of the band joins toward the end.
+   st: steps in a bar, sb: steps in a beat. dr: k big drum, s snare, h hats, t toms, x the sound that belongs to this boss. */
+{const boss=(o,ch,lead)=>{const st=o.st||16,l=[];lead.forEach((b,i)=>{let s=i*st;for(const t of b.split(' ')){const[n,d]=t.split(':');if(n!=='-')l.push([s,midi(n),+d]);s+=+d}});return{st,sb:4,boss:true,...o,bpm:[o.bpm,o.bpm],ch:ch.split(' ').map(c=>{const[r,k]=c.split('.');return{r:midi(r),n:QUAL[k]}}),lead:l,len:st*lead.length}},X=-1;
+Object.assign(SONGS,{
+  // Mother Thorn: three and three and two, with claws that snap
+  briar:boss({bpm:124,inst:['horn','choir','horn'],alt:['string','horn','choir'],arp:'spic',ost:[0,X,2,3,X,2,0,X,2,3,X,2,4,X,3,2],bass:'o..o..o.o..o..5.',x:'snap',cut:900,dr:{k:'x.....x...x.....',t:'x..x..x.x..x..x.',s:'....x.......x...',h:'..x...x...x...x.',x:'............x.xx'}},
+    'C3.m C3.m Db3.M C3.m Ab2.M F3.m Db3.M G2.M Ab2.M Eb3.M F3.m C3.m Db3.M Bb2.m Ab2.M G2.M C3.m Db3.M C3.m Db3.M C3.m Db3.M Ab2.M G2.M',
+    ['C5:6 Eb5:6 D5:4','C5:6 G4:10','Db5:6 F5:6 Eb5:4','C5:12 -:4','Eb5:6 Ab5:6 G5:4','F5:6 C5:6 Eb5:4','Db5:6 F5:6 Ab5:4','G5:8 B4:8',
+     'C5:4 Eb5:4 Ab5:8','G5:6 F5:2 Eb5:8','F5:4 Ab5:4 C6:8','G5:8 Eb5:8','F5:4 Ab5:4 Db6:8','Db6:4 Bb5:4 F5:8','Eb5:4 Ab5:4 C6:8','B5:12 -:4',
+     'C4:3 Eb4:3 C4:2 G4:8','Db4:3 F4:3 Db4:2 Ab4:8','C4:3 Eb4:3 G4:2 C5:8','Db5:6 Ab4:10','G4:3 C5:3 Eb5:2 G5:8','Ab5:6 F5:6 Db5:4','C5:8 Ab4:8','G4:4 B4:4 D5:4 G5:4']),
+  // The Last Word: a sea battle in a rolling twelve
+  word:boss({bpm:132,st:12,sb:3,inst:['horn','string','horn'],alt:['string','horn','choir'],arp:'spic',ost:[0,2,1,2,3,2,0,2,1,2,4,3],bass:'o..o.oo..o.5',x:'field',cut:1500,dr:{k:'x.....x..x..',s:'...x.....x.x',h:'x.xx.xx.xx.x',t:'......x.x...',x:'x.xx..x.xxxx'}},
+    'D3.m Bb2.M C3.M D3.m G2.m D3.m Bb2.M A2.M F3.M C3.M D3.m Bb2.M F3.M C3.M G2.m A2.M D3.m D3.m Bb2.M Bb2.M G2.m G2.m A2.M A2.7',
+    ['A4:2 D5:1 F5:6 E5:2 D5:1','F5:3 D5:3 Bb4:6','G4:2 C5:1 E5:6 D5:2 C5:1','D5:9 -:3','Bb4:2 D5:1 G5:6 F5:2 D5:1','F5:3 E5:3 D5:6','D5:3 F5:3 Bb5:6','A5:6 C#5:6',
+     'C5:3 F5:6 G5:3','E5:3 G5:6 E5:3','F5:3 A5:6 G5:3','F5:6 D5:6','A5:3 C6:6 Bb5:2 A5:1','G5:3 E5:3 C5:6','Bb5:3 A5:3 G5:6','A5:9 -:3',
+     'D4:2 D4:1 F4:2 D4:1 A4:6','D4:2 D4:1 F4:2 A4:1 D5:6','Bb4:2 Bb4:1 D5:2 Bb4:1 F5:6','F5:3 D5:3 Bb4:6','G4:2 G4:1 Bb4:2 G4:1 D5:6','G5:6 D5:6','C#5:3 E5:3 A5:6','G5:3 E5:3 C#5:6']),
+  // The Grand Magpie: a thief on tiptoe, and the stolen moon as a music box
+  magpie:boss({bpm:116,inst:['harpsi','string','bell'],alt:['reed','horn','bell'],arp:'pizz',ost:[0,X,3,X,X,2,3,X,1,X,3,X,X,2,4,X],bass:'o..oo.5.o..oO.5.',x:'tick',cut:1300,dr:{k:'x..x..x.x..x....',s:'....x.......x..x',h:'x.x.x.x.x.x.x.x.',t:'..............xx',x:'..x...x...x...x.'}},
+    'G2.m G2.m D3.7 D3.7 D3.7 D3.7 G2.m G2.m C3.m G2.m D3.7 G2.m Eb3.M C3.m A2.7 D3.7 G2.M C3.M G2.M D3.M E3.m C3.M A2.m D3.7',
+    ['G4:2 A4:2 Bb4:2 -:2 D5:2 C#5:2 D5:4','Bb4:4 G4:4 -:2 D5:2 Eb5:2 D5:2','C5:2 -:2 A4:2 -:2 F#4:4 A4:4','C5:6 Bb4:2 A4:8','F#4:2 G4:2 A4:2 -:2 C5:2 B4:2 C5:4','Eb5:4 D5:4 -:2 C5:2 A4:2 F#4:2','G4:2 -:2 Bb4:2 -:2 D5:4 G5:4','G5:2 F#5:2 G5:4 -:8',
+     'Eb5:6 D5:2 C5:8','D5:6 Bb4:2 G4:8','F#5:6 Eb5:2 C5:8','D5:4 Bb4:4 G4:8','G5:6 F5:2 Eb5:8','C5:4 Eb5:4 G5:8','E5:4 G5:4 C#5:8','D5:4 F#5:4 A5:8',
+     'B4:4 D5:4 G5:8','E5:8 G5:8','D5:4 B4:4 G4:8','A4:4 D5:4 F#5:8','G5:4 B5:4 E5:8','E5:4 G5:4 C6:8','C6:4 A5:4 E5:8','F#5:4 D5:4 C5:4 A4:4']),
+  // The Moon Mill: a machine that will not stop
+  mill:boss({bpm:138,vol:.83,inst:['horn','choir','low'],alt:['choir','horn','low'],arp:'gear',ost:[0,0,3,0,0,3,0,0,3,0,0,3,0,2,3,2],bass:'ooooooooooooooOO',x:'anvil',cut:1000,dr:{k:'x...x...x...x...',s:'....x.......x...',h:'..x...x...x...x.',t:'......x.......xx',x:'x..x....x..x..x.'}},
+    'B2.m B2.m G2.M A2.M B2.m B2.m E3.m F#2.M G2.M A2.M F#2.m B2.m G2.M E3.m F#2.s F#2.M B2.m C3.M B2.m C3.M B2.m C3.M E3.m F#2.M',
+    ['B4:12 C#5:4','D5:12 F#5:4','D5:8 B4:8','C#5:8 E5:8','F#5:12 E5:4','D5:8 B4:8','E5:4 G5:4 B5:8','A#5:8 F#5:8',
+     'B5:6 A5:2 G5:8','A5:6 B5:2 C#6:8','C#6:6 A5:2 F#5:8','B5:4 F#5:4 D5:8','B4:4 D5:4 G5:8','G5:4 B5:4 E5:8','F#5:8 B5:8','A#5:12 -:4',
+     'B3:2 -:2 B3:2 D4:2 -:2 F#4:2 D4:4','C4:2 -:2 C4:2 E4:2 -:2 G4:2 E4:4','B3:2 -:2 D4:2 F#4:2 -:2 B4:2 F#4:4','C5:8 G4:8','B4:2 -:2 D5:2 F#5:2 -:2 D5:2 B4:4','E5:8 C5:8','G5:4 E5:4 B4:8','F#5:4 A#4:4 C#5:4 F#5:4']),
+  // the Iron Toad: heavy hops
+  toad:boss({bpm:104,inst:['low','horn'],alt:['reed','low'],arp:'pizz',ost:[0,X,X,2,3,X,2,X,0,X,X,2,4,X,3,X],bass:'o...O...o...5.O.',x:'croak',cut:800,dr:{k:'x..x....x..x....',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',t:'..........x.x.xx',x:'......x.......x.'}},
+    'F3.m F3.m Bb2.m F3.m Db3.M Bb2.m C3.7 F3.m Ab2.M Eb3.M Db3.M C3.7 Ab2.M Eb3.M Bb2.m C3.7',
+    ['F4:3 F4:1 Ab4:4 F4:4 C5:4','B4:4 C5:4 Ab4:4 F4:4','Bb4:3 Bb4:1 Db5:4 Bb4:4 F5:4','E5:4 F5:4 C5:8','Ab4:4 Db5:4 F5:8','F5:4 Db5:4 Bb4:8','C5:3 C5:1 E5:4 G5:4 Bb4:4','Ab4:4 C5:4 F4:4 -:4',
+     'C5:6 Eb5:2 Ab5:8','G5:6 F5:2 Eb5:8','F5:6 Ab5:2 Db5:8','E5:4 G5:4 Bb5:8','Ab5:6 G5:2 Eb5:8','G5:4 Bb5:4 Eb5:8','Db6:4 Bb5:4 F5:8','E5:4 C5:4 G4:4 E4:4']),
+  // the Long Knife: quick and sharp
+  knife:boss({bpm:152,inst:['string','horn'],alt:['horn','string'],arp:'spic',ost:[0,2,3,2,4,2,3,2,0,2,3,2,4,3,2,1],bass:'o.oo.oo.o.oo.o5.',x:'blade',cut:1700,dr:{k:'x.....x.x.x.....',s:'....x.......x...',h:'x.xxx.xxx.xxx.xx',t:'..............xx',x:'x...............'}},
+    'E3.m E3.m C3.M D3.M E3.m G2.M A2.m B2.M A2.m E3.m B2.7 E3.m A2.m D3.M G2.M B2.7',
+    ['B4:8 E5:8','G5:6 F#5:2 E5:8','E5:8 G5:8','F#5:6 E5:2 D5:8','B5:8 G5:8','D5:4 G5:4 B5:8','C6:6 B5:2 A5:8','D#5:8 F#5:8',
+     'A5:4 E5:4 C5:8','G5:4 E5:4 B4:8','F#5:4 A5:4 D#5:8','E5:4 F#5:4 G5:8','A5:6 B5:2 C6:8','A5:4 F#5:4 D5:8','G5:4 B5:4 D6:8','D#6:8 B5:8']),
+  // the Old Grudge: a gallop with a church organ
+  grudge:boss({bpm:128,vol:.85,inst:['organ','horn'],alt:['horn','organ'],arp:'spic',ost:[0,X,2,3,0,X,2,3,0,X,2,4,0,X,3,2],bass:'o.ooo.ooo.ooo.o5',x:'toll',cut:1100,dr:{k:'x.xxx.x.x.xxx.x.',s:'....x.......x...',h:'..x...x...x...x.',t:'............x.xx',x:'x...............'}},
+    'A2.m F3.M G2.M A2.m D3.m A2.m B2.d E3.M F3.M G2.M E3.m A2.m F3.M D3.m E3.s E3.M',
+    ['A4:4 C5:4 E5:8','F5:6 E5:2 C5:8','D5:4 G5:4 B4:8','C5:6 B4:2 A4:8','F5:4 A5:4 D5:8','E5:6 D5:2 C5:8','D5:4 F5:4 B5:8','G#5:8 E5:8',
+     'A5:8 C6:8','B5:6 A5:2 G5:8','G5:4 B5:4 E5:8','A5:12 -:4','C6:6 A5:2 F5:8','F5:4 A5:4 D6:8','B5:8 A5:8','G#5:12 B5:4'])})}
 function makeMusic(c,dest,lite){
   const G=(v,to)=>{const g=c.createGain();g.gain.value=v;if(to)g.connect(to);return g};
   const filter=c.createBiquadFilter();filter.type='lowpass';filter.frequency.value=18000;filter.connect(dest);const bus=G(1,filter);
@@ -1269,8 +1312,51 @@ function makeMusic(c,dest,lite){
     else if(k==='bell')bell(f,t,1.1,v*.36,pan);
     else if(k==='organ')note(f,t,s16*.95,v*.42,{type:'organ',a:.012,r:.12,hall:.5,pan});
     else note(f,t,1.3,v*.8,{type:'triangle',pluck:true,a:.004,hall:.7,ech:.5,pan})};
-  let was=0;
-  return{filter,bus,echo,
+  let was=0,lv=0;
+  // the band for the bosses
+  const play=(k,m,t,d,v)=>{const f=hz(m);
+    if(k==='horn'){note(f,t,d*.93,v*.6,{det:[-7,6],a:.035,r:.16,cut:2100,open:800,hall:.4,ech:.12,vib:6});note(f,t,d*.93,v*.3,{type:'square',a:.05,r:.14,cut:900,hall:.2})}
+    else if(k==='choir'){note(f,t,d,v*.42,{det:[-12,0,11],a:.14,r:.4,cut:1150,hall:.8,vib:14,q:2.5});note(f/2,t,d,v*.4,{type:'triangle',a:.14,r:.4,hall:.6})}
+    else if(k==='low'){note(f/2,t,d*.9,v*.75,{det:[-6,7],a:.02,r:.1,cut:900,open:1900,hall:.3});note(f,t,d*.9,v*.28,{type:'square',a:.03,r:.1,cut:1300,hall:.3})}
+    else if(k==='harpsi'){note(f,t,.5,v*.75,{det:[0],pluck:true,a:.003,cut:3200,open:6500,hall:.4,ech:.15});note(f*2,t,.35,v*.26,{pluck:true,a:.003,cut:5000,hall:.3})}
+    else if(k==='reed')note(f,t,d*.8,v*.5,{type:'square',a:.03,r:.08,cut:1500,open:2600,hall:.4,ech:.15,vib:12});
+    else if(k==='organ'){note(f,t,d*.97,v*.62,{type:'organ',a:.015,r:.14,hall:.7});note(f/2,t,d*.97,v*.34,{type:'organ',a:.015,r:.14,hall:.5})}
+    else if(k==='string')note(f,t,d,v*.55,{det:[-9,0,9],a:.09,r:.3,cut:2600,hall:.5,vib:10});
+    else bell(f,t,Math.max(1.3,d*1.5),v*.95)};
+  const pick=(k,m,t,v,pan)=>{const f=hz(m);
+    if(k==='spic')note(f,t,.10,v*.6,{det:[-6,6],a:.006,r:.08,cut:1700,open:3600,hall:.2,pan});
+    else if(k==='gear'){note(f,t,.06,v*.62,{type:'square',a:.003,r:.05,cut:1100,open:3000,hall:.12,pan,q:4})}
+    else note(f,t,.22,v*1.05,{type:'triangle',pluck:true,a:.003,hall:.35,ech:.1,pan})};
+  const own=(k,t,s,v)=>{
+    if(k==='snap'){hiss(t,.05,.24*v,'bandpass',2300,3,.35);thump(t,420,170,.07,.2*v,.2)}
+    else if(k==='field'){hiss(t,s%3?.05:.10,(s%3?.05:.10)*v,'bandpass',2600,.7,.15)}
+    else if(k==='tick')bell(s%8===2?2100:1680,t,.09,.03*v,s%4?.4:-.4,1.41);
+    else if(k==='anvil'){bell(s%8?620:470,t,.35,.05*v,s%8?.45:-.45,2.76);hiss(t,.05,.07*v,'bandpass',4200,2,.2)}
+    else if(k==='croak'){note(s<8?92:78,t,.16,.17*v,{type:'square',a:.01,r:.05,cut:420,open:1500,q:6,hall:.25})}
+    else if(k==='blade'){hiss(t,.5,.10*v,'bandpass',6200,5,.5)}
+    else if(k==='toll')bell(220,t,3.2,.055*v,0,1.41)};
+  const deep=r=>{r%=12;return r<7?r+36:r+24};
+  // one step of a boss piece. level 0 paused, 1 the entrance, 2 the fight, 3 its last part
+  const boss=(S,i,t,level,cyc,s16)=>{const bar=i/S.st|0,s=i%S.st,C=S.ch[bar],n=S.lead,D=S.dr,tone=k=>C.r+C.n[k%C.n.length]+12*(k/C.n.length|0),root=deep(C.r),part=bar>>3,odd=cyc%2;
+    if(!i)echo.delayTime.value=s16*S.sb*.75;
+    if(s===0){if(level>1&&lv<2||level>2&&lv<3){hiss(t,2,.16,'highpass',3800,.5,.5);thump(t,95,28,1.3,.6,.5)}lv=level;const d=s16*S.st;for(const[k,p]of[[1,-.5],[2,.5],[C.n.length>3?3:0,0]]){let m=tone(k)+12;if(m>67)m-=12;note(hz(m),t,d*.95,lv>1?.026:.034,{det:[-9,8],a:lv>1?.08:.4,r:.5,cut:S.cut*(lv>2?1.4:1),hall:.55,pan:p})}note(hz(root),t,d*.94,.09,{type:'sine',a:.05,r:.2,hall:0})}
+    if(!lv)return;
+    const hit=p=>p&&p[s]==='x',end=bar%8===7,L=lv>2,o=S.ost[s];
+    if(o>=0){let m=tone(o)+12;if(m>74)m-=12;pick(S.arp,m,t,(lv>1?.075:.055)*(s%S.sb?.8:1.15)*(.92+Math.random()*.16),s%2?.4:-.4)}
+    if(lv<2){if(s===0||s===S.sb*2)thump(t,80,40,.5,.34,.4);return}
+    const b=S.bass[s];if(b!=='.')note(hz(root+(b==='O'?12:b==='5'?7:0)),t,s16*1.05,.17,{det:[0,6],a:.005,r:.05,cut:300,open:1500,hall:0,q:2});
+    const who=(odd?S.alt:S.inst)[part];for(const[p,m,d]of n)if(p===i){play(who,m,t,d*s16,.165);if(L)play(who==='horn'?'string':'horn',m>76?m-12:m,t,d*s16,.075)}
+    if(hit(D.k))thump(t,155,44,.3,.5,.05);
+    if(hit(D.t)&&(!end||s<S.st/2))thump(t,s%S.sb?135:165,58,.34,L?.24:.18,.25);
+    if(end&&s>=S.st/2){thump(t,190-s*5,70,.28,.3,.25);hiss(t,.12,.07,'bandpass',1900,.6,.2)}
+    else if(hit(D.s)){hiss(t,.17,.16,'bandpass',1900,.6,.22);thump(t,235,150,.11,.13)}
+    if(hit(D.h)||L)hiss(t,.045,hit(D.h)?.045:.022,'highpass',7600,.7,0);
+    if(hit(D.x))own(S.x,t,s,L?1.15:1);
+    if(s===0&&bar%8===0){hiss(t,1.7,.13,'highpass',4200,.5,.5);thump(t,92,30,1.1,.45,.4)}};
+  // two knocks and a long last chord in major, for when it is over
+  const finale=(S,t,b)=>{lv=0;const r=S.ch[0].r%12+48,ch=(m,d,v,at)=>{for(const[k,p]of[[0,0],[4,-.4],[7,.4],[12,0]])note(hz(r+m+k),at,d,v,{det:[-7,6],a:.02,r:d>1?1.6:.12,cut:d>1?1900:2400,hall:.6,pan:p});note(hz(deep(r+m)),at,d,.2,{det:[0,5],a:.01,r:.3,cut:420,open:1400,hall:0});thump(at,150,40,.5,.55,.3)};
+    ch(-5,b*.4,.06,t);hiss(t,.2,.14,'bandpass',1900,.6,.3);ch(-5,b*.4,.06,t+b*.5);hiss(t+b*.5,.2,.14,'bandpass',1900,.6,.3);const e=t+b;ch(0,3,.06,e);hiss(e,2.6,.17,'highpass',3600,.5,.5);thump(e,85,28,1.6,.6,.5);[0,4,7,12,16].forEach((k,j)=>bell(hz(r+24+k),e+j*b*.25,2.6,.05,j%2?.4:-.4))};
+  return{filter,bus,echo,boss,finale,
     // schedule one sixteenth note
     step(S,i,t,level,hot,cyc){const s16=15/S.bpm[hot?1:0],bar=(i>>4)&7,s=i&15,C=S.ch[bar],tone=k=>C.r+C.n[k%C.n.length]+12*(k/C.n.length|0);
       if(!i)echo.delayTime.value=s16*3;
@@ -1287,11 +1373,11 @@ function makeMusic(c,dest,lite){
       if(S.clank&&s===0&&bar%4===2&&level<3)for(const r of[1,1.52,2.27])bell(196*r,t+Math.random()*.05,2.6,.022,r>1?.6:-.6,1.41);
       if(s===0&&(lift&&level>1||level>2&&bar===0)){hiss(t,1.6,.13,'highpass',4200,.5,.5);thump(t,90,30,1.1,.5,.4)}},
     // notes of the chord playing now, so pickups ring in key
-    chord(S,i){const C=S.ch[(i>>4)&7];return[0,1,2,3,4].map(k=>hz(C.r+C.n[k%C.n.length]+12*(k/C.n.length|0)+24-(C.r>52?12:0)))}}}
+    chord(S,i){const C=S.boss?S.ch[i/S.st|0]:S.ch[(i>>4)&7];return[0,1,2,3,4].map(k=>hz(C.r+C.n[k%C.n.length]+12*(k/C.n.length|0)+24-(C.r>52?12:0)))}}}
 
 /* ---------- sound ---------- */
 let muted=store.get('mute')==='1',musicOn=(store.get('music')||(muted?'0':'1'))==='1';
-const sound=(()=>{let c,out,eng,ef,eg,noise,ng,mus,mg,song='',idx=0,next=0,bar=0,rest=true;const on=()=>c&&c.state==='running';
+const sound=(()=>{let c,out,eng,ef,eg,noise,ng,mus,mg,song='',idx=0,next=0,hold=0,bar=0,rest=true;const on=()=>c&&c.state==='running';
   return{start(){if(c){c.resume();rest=false;this.mute();return}try{c=new(window.AudioContext||webkitAudioContext)()}catch{return}out=c.createGain();out.gain.value=muted?0:.5*SET.fx;const lim=c.createDynamicsCompressor();out.connect(lim);lim.connect(c.destination);mg=c.createGain();mg.gain.value=0;mg.connect(lim);mus=makeMusic(c,mg,touch);rest=false;setTimeout(()=>this.mute());
       const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=b;
       eg=c.createGain();eg.gain.value=0;ef=c.createBiquadFilter();ef.type='lowpass';ef.frequency.value=240;eng=[48,48.6,96.4].map(f=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(ef);o.start();return[o,f]});
@@ -1302,10 +1388,12 @@ const sound=(()=>{let c,out,eng,ef,eg,noise,ng,mus,mg,song='',idx=0,next=0,bar=0
     // lets the settings page show how loud the effects are
     sample(){if(!on()||muted)return;const t=c.currentTime;out.gain.setTargetAtTime(.5*SET.fx,t,.01);this.tone(660,880,.14,.12,'triangle',.05);this.tone(990,1320,.2,.12,'triangle',.18);setTimeout(()=>this.mute(),520)},
     // keep a third of a second of music written ahead
-    tune(name,level,hot,dark){if(!on())return;const t=c.currentTime,id=name+hot;mus.filter.frequency.setTargetAtTime(dark,t,.18);if(!musicOn){next=0;return}
-      if(id!==song){song=id;idx=0;next=t+.25;mus.bus.gain.cancelScheduledValues(t);mus.bus.gain.setTargetAtTime(0,t,.06);mus.bus.gain.setTargetAtTime(1,t+.22,.03)}
-      if(next<t)next=t+.06;const M=SONGS[name];while(next<t+.34){mus.step(M,idx%128,next,level,hot,(idx/128|0)%4);idx++;next+=15/M.bpm[hot?1:0]}},
-    chimes(l,d,v,gap){const f=musicOn&&song?mus.chord(SONGS[song.replace(/true|false/,'')],Math.max(idx-3,0)%128):[523,659,784,1047,1319];l.forEach((k,i)=>this.tone(f[k],f[k],d,v,'triangle',i*gap))},
+    tune(name,level,hot,dark,rush){if(!on())return;const t=c.currentTime,id=name+hot;mus.filter.frequency.setTargetAtTime(dark,t,.18);if(!musicOn){next=0;return}
+      if(t<hold&&!SONGS[name].boss)return;if(id!==song){song=id;hold=0;idx=0;next=t+.25;mus.bus.gain.cancelScheduledValues(t);mus.bus.gain.setTargetAtTime(0,t,.06);mus.bus.gain.setTargetAtTime(SONGS[name].vol||1,t+.22,.03)}
+      if(next<t)next=t+.06;const M=SONGS[name];if(M.boss){const d=60/M.bpm[0]/M.sb/(rush||1);while(next<t+.34){mus.boss(M,idx%M.len,next,level,idx/M.len|0,d);idx++;next+=d}return}while(next<t+.34){mus.step(M,idx%128,next,level,hot,(idx/128|0)%4);idx++;next+=15/M.bpm[hot?1:0]}},
+    // the boss is beaten: end its piece on the next beat, then leave a little silence
+    finish(){const M=SONGS[song.replace(/true|false/,'')];if(!M?.boss)return;song='';if(!on()||!musicOn)return;const t=c.currentTime,d=60/M.bpm[0]/M.sb;next=Math.max(next,t+.06)+(M.sb-idx%M.sb)%M.sb*d;mus.finale(M,next,d*M.sb);hold=next+d*M.sb+4.6},get song(){return song},get idx(){return idx},
+    chimes(l,d,v,gap){const S1=musicOn&&song?SONGS[song.replace(/true|false/,'')]:null,f=S1?mus.chord(S1,Math.max(idx-3,0)%(S1.len||128)):[523,659,784,1047,1319];l.forEach((k,i)=>this.tone(f[k],f[k],d,v,'triangle',i*gap))},
     engine(s,b){if(!on())return;const t=c.currentTime,w=clamp((s-330)/900,0,1);s=Math.min(s,330);if(w>0){s*=1-w*.35;b=false}eg.gain.setTargetAtTime((.05+s*.0004)*(1-w*.3),t,.1);ef.frequency.setTargetAtTime(170+s*4+(b?500:0),t,.12);for(const[o,f]of eng)o.frequency.setTargetAtTime(f*(1+s/260),t,.15)},
     tone(f0,f1,d,v,type='sine',at=0){if(!on())return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.02,d*.2));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05)},
     boom(v=.6,d=.9){if(!on())return;const t=c.currentTime,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noise;f.type='lowpass';f.frequency.setValueAtTime(1400,t);f.frequency.exponentialRampToValueAtTime(60,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random());s.stop(t+d)},
@@ -1609,11 +1697,14 @@ function toggleMusic(){musicOn=!musicOn;store.set('music',musicOn?1:0);sound.mut
 $('tune').onclick=toggleMusic;
 // browsers allow sound only after a first touch, so the menu theme starts then
 const firstTouch=()=>{removeEventListener('pointerup',firstTouch);removeEventListener('keydown',firstTouch);if(mode==='menu'){sound.start();sound.pause()}};addEventListener('pointerup',firstTouch);addEventListener('keydown',firstTouch);
-function tune(){let l=1,dark=18000;
+// the boss that is being fought right now has the music to itself
+let bossT='';const bossSong=()=>GIANT?.on?GIANT.Z.k:game==='fight'&&!cur.open&&BOSS.on&&!BOSS.S.dying?['toad','knife','grudge'][BOSS.TYPES.indexOf(BOSS.S.type)]:'';
+function tune(){let l=1,dark=18000;const B=mode==='menu'?'':bossSong();if(bossT&&!B&&mode!=='menu'&&(GIANT?.Z?.over||BOSS.on&&BOSS.S.dying))sound.finish();bossT=B;
   if(mode==='pause'){l=0;dark=1400}else if(mode==='walk'){l=HOME.inside?0:1}else if(mode==='play'){
-    if(intro)l=0;else if(cur.open)l=GIANT?.on||FF?.on||EX.X.enc.hot&&EX.isFoe()?3:EX.X.trav||EX.X.jmp?2:1;else if(game==='fight')l=foes.some(f=>f.alive)?3:wave?2:1;else l=done?1:gate<2?1:gate<9?2:3;
+    if(B)l=intro?1:(GIANT?.on?GIANT.Z.stage>=GIANT.Z.P.reduce((m,p)=>Math.max(m,p.st),0):BOSS.S.open)?3:2;else if(intro)l=0;else if(cur.open)l=GIANT?.on||FF?.on||EX.X.enc.hot&&EX.isFoe()?3:EX.X.trav||EX.X.jmp?2:1;else if(game==='fight')l=foes.some(f=>f.alive)?3:wave?2:1;else l=done?1:gate<2?1:gate<9?2:3;
     if(deadT>0)dark=420;else if(fall>=0)dark=lerp(900,120,clamp(fall,0,1));else if(pull>.2)dark=lerp(9000,1300,pull)}
-  sound.tune(HOME.tune||(cur.open?EX.song():map),l,mode!=='menu'&&(game==='fight'||!!cur.open&&EX.X.enc.hot&&EX.isFoe()),dark)}
+  if(B)return sound.tune(B,l,true,dark,GIANT?.Z?.esc>0?1.12:1);
+  sound.tune(HOME.tune||(cur.open?EX.song():map),l,mode!=='menu'&&(game==='fight'||!!cur.open&&(!!FF?.on&&!FF.R.won||EX.X.enc.hot&&EX.isFoe())),dark)}
 $('flip').onclick=()=>{flipY=!flipY;store.set('flip',flipY?1:0);labels()};$('mute').onclick=toggleMute;$('pilO').onclick=PILOT.toggle;labels();
 const leadText=()=>cur.lead[game==='fight'?1:0]+(game==='fight'&&!cur.open?' Shields do not refill by themselves. Fly through the green shield zone.':'');
 function menuText(t,l,g){$('phoO').hidden=$('cinO').hidden=true;$('title').textContent=t;$('lead').textContent=l;$('go').textContent=g}
